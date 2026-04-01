@@ -1,0 +1,30 @@
+# Flask e extensões
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-CORS==4.0.0
+Flask-Limiter==3.5.0
+
+# Banco de dados
+SQLAlchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# Autenticação
+PyJWT==2.8.0
+
+# Agendamento
+APScheduler==3.10.4
+
+# AI/ML (opcional - instalar conforme provider escolhido)
+# openai==1.6.0
+# anthropic==0.8.0
+
+# Utilitários
+python-dotenv==1.0.0
+requests==2.31.0
+
+# JWT
+PyJWT==2.8.0
+cryptography==41.0.7
+
+# Produção
+gunicorn==21.2.0

@@ -1,0 +1,166 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    @apply antialiased;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans;
+    @apply min-h-screen;
+  }
+  
+  /* Scrollbar estilizada */
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-background-secondary;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border-hover rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-foreground-tertiary;
+  }
+}
+
+@layer components {
+  /* Botões */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-4 py-2 rounded-lg font-medium text-sm;
+    @apply transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background;
+  }
+  
+  .btn-primary {
+    @apply btn;
+    @apply bg-primary text-white;
+    @apply hover:bg-primary-hover;
+    @apply focus:ring-primary;
+  }
+  
+  .btn-secondary {
+    @apply btn;
+    @apply bg-background-tertiary text-foreground;
+    @apply hover:bg-border-hover;
+    @apply focus:ring-foreground-tertiary;
+  }
+  
+  .btn-ghost {
+    @apply btn;
+    @apply bg-transparent text-foreground-secondary;
+    @apply hover:text-foreground hover:bg-background-tertiary;
+  }
+  
+  /* Inputs */
+  .input {
+    @apply w-full px-4 py-3 rounded-lg;
+    @apply bg-background-secondary border border-border;
+    @apply text-foreground placeholder:text-foreground-tertiary;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary;
+    @apply transition-all duration-200;
+  }
+  
+  .input-error {
+    @apply input;
+    @apply border-error focus:border-error focus:ring-error/50;
+  }
+  
+  /* Cards */
+  .card {
+    @apply bg-background-secondary border border-border rounded-xl;
+    @apply p-6;
+  }
+  
+  .card-hover {
+    @apply card;
+    @apply hover:border-border-hover transition-colors duration-200;
+  }
+  
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .badge-primary {
+    @apply badge;
+    @apply bg-primary-muted text-primary;
+  }
+  
+  .badge-accent {
+    @apply badge;
+    @apply bg-accent-muted text-accent;
+  }
+  
+  .badge-secondary {
+    @apply badge;
+    @apply bg-background-tertiary text-foreground-secondary;
+  }
+  
+  /* Tipografia */
+  .heading-1 {
+    @apply text-3xl font-bold tracking-tight text-foreground;
+  }
+  
+  .heading-2 {
+    @apply text-2xl font-semibold tracking-tight text-foreground;
+  }
+  
+  .heading-3 {
+    @apply text-xl font-semibold text-foreground;
+  }
+  
+  .text-body {
+    @apply text-sm text-foreground-secondary leading-relaxed;
+  }
+  
+  .text-small {
+    @apply text-xs text-foreground-tertiary;
+  }
+  
+  /* Layout */
+  .container-app {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  
+  .page-padding {
+    @apply py-6 sm:py-8;
+  }
+  
+  /* Loading */
+  .skeleton {
+    @apply animate-pulse bg-background-tertiary rounded;
+  }
+  
+  /* Animações */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+  
+  .glass {
+    @apply bg-background-secondary/80 backdrop-blur-xl;
+  }
+}
