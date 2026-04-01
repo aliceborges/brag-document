@@ -1,6 +1,9 @@
-import { useUser, useClerk } from '@clerk/clerk-react'
 import { useState } from 'react'
 import { LogOut, User, ChevronUp } from 'lucide-react'
+import { useClerk } from '@clerk/clerk-react'
+import { useUser } from '../hooks/useAuth'
+
+const DEV_BYPASS_AUTH = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true'
 
 function UserMenu() {
   const { user } = useUser()
@@ -8,7 +11,20 @@ function UserMenu() {
   const [isOpen, setIsOpen] = useState(false)
   
   const handleSignOut = async () => {
-    await signOut()
+    if (DEV_BYPASS_AUTH) {
+      // Em modo bypass, apenas recarrega a página
+      window.location.reload()
+      return
+    }
+    
+    // Em modo normal, usa o signOut do Clerk
+    try {
+      await signOut()
+      // O Clerk vai redirecionar automaticamente ou podemos forçar
+      window.location.href = '/login'
+    } catch (error) {
+      console.error('Erro ao fazer logout:', error)
+    }
   }
   
   return (

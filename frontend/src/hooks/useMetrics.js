@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from 'react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { metricsApi } from '../services/api'
 
 const METRICS_KEY = 'metrics'

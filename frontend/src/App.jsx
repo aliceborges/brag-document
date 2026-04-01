@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAuth, ClerkProvider } from '@clerk/clerk-react'
+import { useAuth, ClerkProvider, useUser } from '@clerk/clerk-react'
 import { SignedIn, SignedOut } from '@clerk/clerk-react'
+import { createContext, useContext } from 'react'
 
 // Layouts
 import MainLayout from './components/layout/MainLayout'
@@ -24,27 +25,57 @@ import { PeriodProvider } from './contexts/PeriodContext'
 const DEV_BYPASS_AUTH = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true'
 
 // Mock do Clerk para desenvolvimento
-const mockClerk = {
-  session: {
-    getToken: async () => 'dev_token_' + Date.now(),
-  },
-  user: {
-    id: 'dev_user_123',
-    fullName: 'Dev User',
-    primaryEmailAddress: { emailAddress: 'dev@example.com' },
-    imageUrl: null,
-  },
+const mockClerkUser = {
+  id: 'dev_user_123',
+  fullName: 'Dev User',
+  primaryEmailAddress: { emailAddress: 'dev@example.com' },
+  imageUrl: null,
+}
+
+// Contexto mock para bypass
+const MockAuthContext = createContext(null)
+
+function MockAuthProvider({ children }) {
+  const value = {
+    isSignedIn: true,
+    isLoaded: true,
+    user: mockClerkUser,
+    session: {
+      getToken: async () => 'dev_token_' + Date.now(),
+    }
+  }
+  
+  // Também seta no window para o api.js usar
+  window.Clerk = {
+    session: value.session,
+    user: mockClerkUser,
+  }
+  
+  return (
+    <MockAuthContext.Provider value={value}>
+      {children}
+    </MockAuthContext.Provider>
+  )
+}
+
+// Hook que usa o contexto mock ou o Clerk real
+function useMockableAuth() {
+  if (DEV_BYPASS_AUTH) {
+    return useContext(MockAuthContext)
+  }
+  return useAuth()
+}
+
+function useMockableUser() {
+  if (DEV_BYPASS_AUTH) {
+    const ctx = useContext(MockAuthContext)
+    return { user: ctx?.user || mockClerkUser, isLoaded: true }
+  }
+  return useUser()
 }
 
 function ProtectedRoute({ children }) {
-  // Se estiver em modo bypass, sempre permite
-  if (DEV_BYPASS_AUTH) {
-    // Configura mock global
-    window.Clerk = mockClerk
-    return children
-  }
-  
-  const { isSignedIn, isLoaded } = useAuth()
+  const { isSignedIn, isLoaded } = useMockableAuth()
   
   if (!isLoaded) {
     return (
@@ -103,23 +134,23 @@ function AppRoutes() {
 }
 
 function App() {
+  const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+  
   // Modo de desenvolvimento sem Clerk
   if (DEV_BYPASS_AUTH) {
     return (
-      <>
+      <MockAuthProvider>
         <div className="fixed top-0 left-0 right-0 bg-yellow-500/90 text-black text-center py-1 text-xs font-medium z-50">
           ⚠️ MODO DESENVOLVIMENTO SEM AUTH - Não use em produção
         </div>
         <div className="pt-6">
           <AppRoutes />
         </div>
-      </>
+      </MockAuthProvider>
     )
   }
   
-  // Modo normal com Clerk
-  const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-  
+  // Sem chave do Clerk configurada
   if (!clerkPubKey) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -136,11 +167,15 @@ function App() {
     )
   }
   
+  // Modo normal com Clerk
   return (
     <ClerkProvider publishableKey={clerkPubKey}>
       <AppRoutes />
     </ClerkProvider>
   )
 }
+
+// Export hooks para uso em outros componentes
+export { useMockableAuth as useAuth, useMockableUser as useUser }
 
 export default App
